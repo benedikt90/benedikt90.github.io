@@ -15,13 +15,12 @@
     if (!context) continue;
     const continuous = ['continuous', 'slow'].includes(canvas.dataset.motion);
     const speed = canvas.dataset.motion === 'slow' ? 0.000008 : 0.00008;
-    const toggle = document.getElementById(canvas.dataset.motionToggle);
     const atlas = document.createElement('canvas');
     const pen = atlas.getContext('2d');
     if (!pen) continue;
     let size = 0, cell = 0, atlasCell = 0;
     let frame = 0, previousTime = null, turn = 0;
-    let visible = false, paused = false;
+    let visible = false;
 
     function prepareGlyphs() {
       const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -66,7 +65,7 @@
 
     function animate(now) {
       frame = 0;
-      if (!continuous || !visible || document.hidden || reduced.matches || paused) return;
+      if (!continuous || !visible || document.hidden || reduced.matches) return;
       if (previousTime !== null) turn = (turn + Math.min(now - previousTime, 64) * speed) % (Math.PI * 2);
       previousTime = now;
       draw();
@@ -74,24 +73,11 @@
     }
 
     function resume() {
-      if (!frame && continuous && visible && !document.hidden && !reduced.matches && !paused) {
+      if (!frame && continuous && visible && !document.hidden && !reduced.matches) {
         frame = requestAnimationFrame(animate);
       }
     }
 
-    function updateControl() {
-      if (!toggle) return;
-      toggle.hidden = reduced.matches;
-      toggle.textContent = paused ? 'Resume motion' : 'Pause motion';
-      toggle.setAttribute('aria-pressed', String(paused));
-    }
-    toggle?.addEventListener('click', () => {
-      paused = !paused;
-      updateControl();
-      if (paused) stop();
-      else resume();
-    });
-    updateControl();
 
     new ResizeObserver(() => {
       size = canvas.getBoundingClientRect().width;
@@ -114,7 +100,6 @@
       });
       reduced.addEventListener('change', () => {
         stop();
-        updateControl();
         resume();
       });
     }
